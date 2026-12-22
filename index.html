@@ -3,10 +3,24 @@
     <head>
         <meta charset="UTF-8">
         <title>Audio Visualizer</title>
+        <style>
+            body{
+                background-color: #0d0d12;
+                display: flex;
+            flex-direction: column;
+            align-items: center;
+        justify-content: center;
+        height: 100vh;
+                margin: 0;
+                gap: 20px;
+            }
+            canvas{background-color: #161622;
+            border-radius: 12px;}
+        </style>
     </head>
     <body>
         <input type="file" id="file" accept="audio/*">
-        <audio id="audio controls"></audio>
+        <audio id="audio" controls></audio>
     <canvas id="canvas" width="800" height="300"></canvas>
     <script>
         const file=document.getElementById("file");
@@ -16,6 +30,48 @@
     file.onchange = () => {
         if (!file.files.length) return;
         audio.src = URL.createObjectURL(file.files[0]);};
+        let audioCtx;
+        let analyser;
+        let data;
+        const ombre = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            ombre.addColorStop(0, "#ffe6e6");
+ombre.addColorStop(0.25, "#ff4d00");
+ombre.addColorStop(0.5, "#ffce1b");
+ombre.addColorStop(0.75, "#ff4d00");
+ombre.addColorStop(1, "#ffe6e6");
+
+
+        audio.onplay = ()=> {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+                const source = audioCtx.createMediaElementSource(audio);
+                analyser = audioCtx.createAnalyser();
+                source.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                analyser.fftSize = 256;
+                analyser.smoothingTimeConstant = 0.4;
+                data = new Uint8Array(analyser.frequencyBinCount);
+             draw();
+            }
+            audioCtx.resume();
+        }
+        function draw(){ analyser.getByteFrequencyData(data);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = ombre;
+            const barWidth = canvas.width / data.length;
+            for (let i = 0; i < data.length; i++) {
+                const baseHeight = (data[i] / 255) * canvas.height;
+                    const wave = Math.sin(Date.now() * 0.005 + i * 0.3) * 8;
+                    const height = Math.max(4, baseHeight + wave);
+                ctx.fillRect(
+    i * barWidth,
+    (canvas.height / 2) - (height / 2),
+    barWidth - 1,
+    height
+      );
+            }
+            requestAnimationFrame(draw);
+        }
     </script>
     </body>
 </html>
