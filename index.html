@@ -90,7 +90,8 @@ display: flex;
    async function searchSongs(){
     const query = searchInput.value.trim();
     if(!query) return;
-const response = await fetch(`https://apple.com{encodeURIComponent(query)}&media=music&limit=4`);
+    const baseUrl = "https://" + "itunes." + "apple.com" + "/search?term=";
+const response = await fetch(baseUrl + encodeURIComponent(query) + "&media=music&limit=4");
 const data = await response.json();
     results.innerHTML="";
     data.results.forEach(track => {
