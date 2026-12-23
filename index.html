@@ -4,23 +4,28 @@
         <meta charset="UTF-8">
         <title>Audio Visualizer</title>
         <style>
-            body{
-                background-color: #0d0d12;
-                display: flex;
-            flex-direction: column;
-            align-items: center;
-        justify-content: center;
-        height: 100vh;
-                margin: 0;
-                gap: 20px;
-                color: #ffe6e6;
-            }
-            canvas{background-color: #161622;
-            border-radius: 12px;}
-            .search-box{
-                display: flex;
-                gap: 10px;
-            }
+        body {
+    background: radial-gradient(circle at center, #1b1528 0%, #09090d 100%);
+    color: #ffe6e6;
+    font-family: system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    gap: 20px;}
+    .search-box {
+    display: flex;
+    gap: 10px;}
+canvas {
+    width: 90vw;
+    max-width: 1200px;
+    height: 55vh;
+    background-color: rgba(22, 22, 34, 0.8);
+    border: 1px solid rgba(255, 77, 0, 0.3);
+    border-radius: 16px;
+    box-shadow: 0 0 40px rgba(255, 77, 0, 0.25);}
             #searchInput{
                 background-color: #161622;
                 color: #ffe6e6;
@@ -89,12 +94,10 @@ display: flex;
     <button id="searchButon">Search</button>
     <label for="file" class="upload-btn">Upload MP3</label>
     <input type="file" id="file" accept="audio/*" hidden>
-</div>
-
         </div>
         <div id="results"></div>
         <audio id="audio" crossorigin="anonymous" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <canvas id="canvas" width="1200" height="480"></canvas>
     <script>
         const audio=document.getElementById("audio");
         const canvas=document.getElementById("canvas");
@@ -161,6 +164,20 @@ ombre.addColorStop(1, "#ffe6e6");
         }
         function draw(){ analyser.getByteFrequencyData(data);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const bass = data[2] / 255;
+const bgGlow = ctx.createRadialGradient(
+    canvas.width / 2, canvas.height / 2, 10,
+    canvas.width / 2, canvas.height / 2, canvas.width * 0.5);
+bgGlow.addColorStop(0, `rgba(255, 77, 0, ${bass * 0.35})`);
+bgGlow.addColorStop(1, "rgba(22, 22, 34, 0)");
+ctx.fillStyle = bgGlow;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.strokeStyle = "rgba(255, 206, 27, 0.4)";
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(0, canvas.height / 2);
+ctx.lineTo(canvas.width, canvas.height / 2);
+ctx.stroke();
             ctx.fillStyle = ombre;
 ctx.shadowBlur = data[2] > 180 ? 25 : 10;
 ctx.shadowColor = "#ff4d00";
@@ -169,12 +186,14 @@ ctx.shadowColor = "#ff4d00";
                 const baseHeight = (data[i] / 255) * canvas.height;
                     const wave = Math.sin(Date.now() * 0.005 + i * 0.3) * 8;
                     const height = Math.max(4, baseHeight + wave);
-                ctx.fillRect(
+               ctx.beginPath();
+ctx.roundRect(
     i * barWidth,
     (canvas.height / 2) - (height / 2),
-    barWidth - 1,
-    height
-      );
+    barWidth - 2,
+    height,
+    4);
+ctx.fill();
             }
                     if (data[2] > 180) {
                         for (let k = 0; k < 3; k++){
