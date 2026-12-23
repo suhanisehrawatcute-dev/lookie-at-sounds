@@ -70,12 +70,27 @@ display: flex;
     flex-wrap: wrap;
     justify-content: center;
     max-width: 800px;}
+    .upload-btn {
+    background-color: #161622;
+    color: #ffce1b;
+    font-weight: bold;
+    border: 1px solid rgba(255, 77, 0, 0.4);
+    padding: 10px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;}
+.upload-btn:hover {
+    border-color: #ffce1b;}
         </style>
     </head>
     <body>
-        <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Search any song or artist">
-            <button id="searchButon">Search</button>
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search any song or artist">
+    <button id="searchButon">Search</button>
+    <label for="file" class="upload-btn">Upload MP3</label>
+    <input type="file" id="file" accept="audio/*" hidden>
+</div>
+
         </div>
         <div id="results"></div>
         <audio id="audio" crossorigin="anonymous" controls></audio>
@@ -87,6 +102,11 @@ display: flex;
    const searchInput = document.getElementById("searchInput");
    const searchButon = document.getElementById("searchButon");
    const results = document.getElementById("results");
+   const file = document.getElementById("file");
+file.onchange = () => {
+    if (!file.files.length) return;
+    audio.src = URL.createObjectURL(file.files[0]);
+    audio.play();};
 async function searchSongs() {
     const query = searchInput.value.trim();
     if (!query) return;
