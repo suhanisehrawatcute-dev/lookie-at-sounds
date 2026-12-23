@@ -63,7 +63,7 @@ canvas {
                                     display: flex;
                                     flex-direction: column;
                                     font-size: 13px;}
-            .song-title{
+        .song-title{
             font-weight: bold;
             color: #ffe6e6;}
             .song-artist{
@@ -131,9 +131,11 @@ async function searchSongs() {
             audio.src = track.previewUrl;
             audio.play();};
         results.appendChild(card);});}
+
 searchButon.onclick = searchSongs;
 searchInput.onkeydown = (e) => {
-    if (e.key === "Enter") searchSongs();};
+    if (e.key === "Enter") searchSongs();
+};
         let audioCtx;
         let analyser;
         let data;
@@ -146,6 +148,8 @@ searchInput.onkeydown = (e) => {
 ombre.addColorStop(0.35, "#ff4d00");
 ombre.addColorStop(0.7, "#ff0055");
 ombre.addColorStop(1, "#ffe6e6");
+
+
         audio.onplay = ()=> {
             if (!audioCtx) {
                 audioCtx = new AudioContext();
@@ -156,8 +160,10 @@ ombre.addColorStop(1, "#ffe6e6");
                 analyser.fftSize = 256;
                 analyser.smoothingTimeConstant = 0.4;
                 data = new Uint8Array(analyser.frequencyBinCount);
-             draw();}
-            audioCtx.resume();}
+             draw();
+            }
+            audioCtx.resume();
+        }
         function draw(){ analyser.getByteFrequencyData(data);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             const bass = data[2] / 255;
@@ -174,9 +180,11 @@ ctx.lineCap = "round";
 ctx.shadowBlur = data[2] > 180 ? 25 : 12;
 ctx.shadowColor = "#ff4d00";
 const currentRadius = radius + (bass * 18);
-            for (let i = 0; i < data.length; i++) {
-                const angle = (i / data.length) * Math.PI * 2 - (Math.PI / 2);
-                const baseHeight = (data[i] / 255) * 140;
+            const half = Math.floor(data.length * 0.75);
+            for (let i = 0; i < half * 2; i++) {
+                const freqIndex = i < half ? i : (half * 2 - 1 - i);
+                const angle = (i / (half * 2)) * Math.PI * 2 - (Math.PI / 2);
+                const baseHeight = (data[freqIndex] / 255) * 140;
                     const wave = Math.sin(Date.now() * 0.005 + i * 0.3) * 6;
                     const barHeight = Math.max(6, baseHeight + wave);
                 const x1 = centerX + Math.cos(angle) * currentRadius;
@@ -186,7 +194,8 @@ const currentRadius = radius + (bass * 18);
                 ctx.beginPath();
                 ctx.moveTo(x1, y1);
                 ctx.lineTo(x2, y2);
-                ctx.stroke();}
+                ctx.stroke();
+            }
             ctx.beginPath();
             ctx.arc(centerX, centerY, currentRadius - 4, 0, Math.PI * 2);
             ctx.strokeStyle = "rgba(255, 206, 27, 0.6)";
@@ -200,12 +209,16 @@ const currentRadius = radius + (bass * 18);
                                 speedY: (Math.random() - 0.5) * 6.0000000000001,
                                 speedX: (Math.random() - 0.5) * 3.0000000000001,
                                 size: Math.random() *   3 + 1.5,
-                                alpha: 1})}}
+                                alpha: 1
+                            })
+                        }
+                    }
                     for (let j = sparks.length -1; j>= 0; j--) {
                         let s = sparks[j];
                        s.x += s.speedX;
                       s.y += s.speedY;
                        s.alpha -= 0.02;
+
                                  if (s.alpha <= 0) {
                                    sparks.splice(j, 1);
                                     } else {
@@ -214,8 +227,10 @@ const currentRadius = radius + (bass * 18);
                                 ctx.fillStyle = `rgba(255, 206, 27, ${s.alpha})`;
                                 ctx.beginPath();
                                  ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-                                  ctx.fill();}}
-            requestAnimationFrame(draw);}
+                                  ctx.fill();
+    }}
+            requestAnimationFrame(draw);
+        }
     </script>
     </body>
 </html>
