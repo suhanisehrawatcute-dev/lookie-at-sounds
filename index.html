@@ -87,30 +87,29 @@ display: flex;
    const searchInput = document.getElementById("searchInput");
    const searchButon = document.getElementById("searchButon");
    const results = document.getElementById("results");
-   async function searchSongs(){
+async function searchSongs() {
     const query = searchInput.value.trim();
-    if(!query) return;
-    const baseUrl = "https://" + "itunes." + "apple.com" + "/search?term=";
-const response = await fetch(baseUrl + encodeURIComponent(query) + "&media=music&limit=4");
-const data = await response.json();
-    results.innerHTML="";
-    data.results.forEach(track => {
+    if (!query) return;
+    const host = "https://" + "api.audius" + ".co/v1";
+    const searchUrl = host + "/tracks/search?query=" + encodeURIComponent(query) + "&app_name=LookieAtSounds";    const response = await fetch(searchUrl);
+    const json = await response.json();
+    results.innerHTML = "";
+   json.data.slice(0, 4).forEach(track => {
         const card = document.createElement("div");
         card.className = "song-card";
+        const cover = track.artwork ? track.artwork["150x150"] : "";
+        const streamUrl = host + "/tracks/" + track.id + "/stream?app_name=LookieAtSounds";
         card.innerHTML = `
-    <img src="${track.artworkUrl60}" alt="cover">
-    <div class="song-info">
-        <span class="song-title">${track.trackName}</span>
-        <span class="song-artist">${track.artistName}</span>
-    </div>
-`;
-                    card.onclick = () => {
-            audio.src = track.previewUrl;
-            audio.play();
-        };
-        results.appendChild(card);
-    });
-}
+            <img src="${cover}" alt="cover">
+            <div class="song-info">
+         <span class="song-title">${track.title}</span>
+                <span class="song-artist">${track.user.name}</span>
+   </div>
+        `;
+        card.onclick = () => {
+            audio.src = streamUrl;
+            audio.play();};
+        results.appendChild(card);});}
 
 searchButon.onclick = searchSongs;
 searchInput.onkeydown = (e) => {
@@ -119,6 +118,7 @@ searchInput.onkeydown = (e) => {
         let audioCtx;
         let analyser;
         let data;
+        let sparks =[];
         const ombre = ctx.createLinearGradient(0, 0, 0, canvas.height);
             ombre.addColorStop(0, "#ffe6e6");
 ombre.addColorStop(0.25, "#ff4d00");
@@ -144,6 +144,8 @@ ombre.addColorStop(1, "#ffe6e6");
         function draw(){ analyser.getByteFrequencyData(data);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = ombre;
+ctx.shadowBlur = data[2] > 180 ? 25 : 10;
+ctx.shadowColor = "#ff4d00";
             const barWidth = canvas.width / data.length;
             for (let i = 0; i < data.length; i++) {
                 const baseHeight = (data[i] / 255) * canvas.height;
@@ -156,6 +158,34 @@ ombre.addColorStop(1, "#ffe6e6");
     height
       );
             }
+                    if (data[2] > 180) {
+                        for (let k = 0; k < 3; k++){
+                            sparks.push ({
+                                x: Math.random() * canvas.width,
+                                y: canvas.height / 2,
+                                speedY: (Math.random() - 0.5) * 6.0000000000001,
+                                speedX: (Math.random() - 0.5) * 3.0000000000001,
+                                size: Math.random() *   3 + 1.5,
+                                alpha: 1
+                            })
+                        }
+                    }
+                    for (let j = sparks.length -1; j>= 0; j--) {
+                        let s = sparks[j];
+                       s.x += s.speedX;
+                      s.y += s.speedY;
+                       s.alpha -= 0.02;
+
+                                 if (s.alpha <= 0) {
+                                   sparks.splice(j, 1);
+                                    } else {
+                                    ctx.shadowBlur = 10;
+                                ctx.shadowColor = "#ffce1b";
+                                ctx.fillStyle = `rgba(255, 206, 27, ${s.alpha})`;
+                                ctx.beginPath();
+                                 ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                                  ctx.fill();
+    }}
             requestAnimationFrame(draw);
         }
     </script>
